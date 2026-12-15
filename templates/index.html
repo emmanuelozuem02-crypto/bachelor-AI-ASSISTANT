@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CESI AI Student Assistant</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #101010;
+    color: white;
+}
+
+.sidebar {
+    position: fixed;
+    width: 240px;
+    height: 100vh;
+    background: #181818;
+    padding: 30px 20px;
+    border-right: 1px solid #333;
+}
+
+.logo {
+    color: #ff3030;
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 40px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 14px;
+    margin-bottom: 10px;
+    color: #ccc;
+    text-decoration: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #ff3030;
+    color: white;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 35px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+h1 {
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #aaa;
+    margin-bottom: 30px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.card {
+    background: #1d1d1d;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #333;
+}
+
+.card h3 {
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #aaa;
+    margin-bottom: 20px;
+}
+
+button {
+    background: #ff3030;
+    color: white;
+    border: none;
+    padding: 11px 17px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #d90000;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    margin: 9px 0 17px;
+    background: #222;
+    border: 1px solid #444;
+    border-radius: 6px;
+    color: white;
+}
+
+label {
+    color: #ddd;
+}
+
+.form-box {
+    max-width: 650px;
+    background: #1d1d1d;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.item {
+    background: #1d1d1d;
+    padding: 18px;
+    margin: 12px 0;
+    border-radius: 9px;
+    border: 1px solid #333;
+}
+
+.item p {
+    color: #aaa;
+    margin: 8px 0;
+}
+
+.delete-btn {
+    background: #555;
+    margin-top: 10px;
+}
+
+.delete-btn:hover {
+    background: #333;
+}
+
+.chat-box {
+    max-width: 850px;
+}
+
+.chat-messages {
+    background: #1d1d1d;
+    border: 1px solid #333;
+    padding: 20px;
+    height: 400px;
+    overflow-y: auto;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.message {
+    padding: 13px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.user-message {
+    background: #292929;
+}
+
+.ai-message {
+    background: #3a1717;
+}
+
+.chat-input {
+    display: flex;
+    gap: 10px;
+}
+
+.chat-input input {
+    margin: 0;
+}
+
+.chat-input button {
+    min-width: 90px;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.history-title {
+    cursor: pointer;
+    flex: 1;
+}
+
+.history-title:hover {
+    color: #ff5050;
+}
+
+.average {
+    font-size: 25px;
+    color: #ff4040;
+    margin: 20px 0;
+}
+
+.empty {
+    color: #888;
+    padding: 20px 0;
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .sidebar a {
+        display: inline-block;
+    }
+
+    .chat-input {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="logo">CESI AI</div>
+
+    <a href="#" class="active" data-page="dashboard">Dashboard</a>
+    <a href="#" data-page="tutor">AI Tutor</a>
+    <a href="#" data-page="courses">My Courses</a>
+    <a href="#" data-page="notes">My Notes</a>
+    <a href="#" data-page="grades">Grade Calculator</a>
+    <a href="#" data-page="history">Chat History</a>
+    <a href="#" data-page="profile">Student Profile &amp; Settings</a>
+
+</aside>
+
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+
+    <h1 id="dashboardWelcome">Welcome, Student! 👋</h1>
+
+    <p class="subtitle">
+        Your personal learning platform. Learn smarter with AI.
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>🤖 AI Tutor</h3>
+            <p>Ask questions and understand difficult subjects.</p>
+            <button onclick="showPage('tutor')">Open AI Tutor</button>
+        </div>
+
+        <div class="card">
+            <h3>📚 My Courses</h3>
+            <p>Organise and follow your courses.</p>
+            <button onclick="showPage('courses')">View Courses</button>
+        </div>
+
+        <div class="card">
+            <h3>📝 My Notes</h3>
+            <p>Save important information and revision notes.</p>
+            <button onclick="showPage('notes')">View Notes</button>
+        </div>
+
+        <div class="card">
+            <h3>📊 Grade Calculator</h3>
+            <p>Calculate your grades and averages.</p>
+            <button onclick="showPage('grades')">Calculate Grades</button>
+        </div>
+
+        <div class="card">
+            <h3>👤 Student Profile &amp; Settings</h3>
+            <p>Add your school details and choose how your AI Tutor explains things.</p>
+            <button onclick="showPage('profile')">Open Profile &amp; Settings</button>
+        </div>
+
+        <div class="card">
+            <h3>💬 Chat History</h3>
+            <p>Find your previous AI Tutor conversations.</p>
+            <button onclick="showPage('history')">View History</button>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- AI TUTOR -->
+<section id="tutor" class="page">
+
+    <h1>AI Tutor 🤖</h1>
+
+    <p class="subtitle">
+        Ask questions and get simple explanations from your AI Tutor.
+    </p>
+
+    <div class="chat-box">
+
+        <div id="chatMessages" class="chat-messages">
+            <p class="empty">
+                Hello! I'm your AI Tutor. What would you like to learn today?
+            </p>
+        </div>
+
+        <div class="chat-input">
+
+            <input
+                type="text"
+                id="questionInput"
+                placeholder="Ask your question..."
+            >
+
+            <button onclick="sendQuestion()">Send</button>
+
+        </div>
+
+        <button class="delete-btn" onclick="newChat()">
+            New Conversation
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- MY COURSES -->
+<section id="courses" class="page">
+
+    <h1>My Courses 📚</h1>
+
+    <p class="subtitle">Organise your subjects.</p>
+
+    <div class="form-box">
+
+        <label>Course name</label>
+        <input id="courseInput" placeholder="Example: Mathematics">
+
+        <button onclick="addCourse()">Add Course</button>
+
+    </div>
+
+    <div id="courseList"></div>
+
+</section>
+
+
+<!-- MY NOTES -->
+<section id="notes" class="page">
+
+    <h1>My Notes 📝</h1>
+
+    <p class="subtitle">Save your revision notes.</p>
+
+    <div class="form-box">
+
+        <label>Note title</label>
+        <input id="noteTitle" placeholder="Example: Mathematics">
+
+        <label>Your note</label>
+        <textarea id="noteContent" rows="4"
+            placeholder="Write your notes here..."></textarea>
+
+        <button onclick="addNote()">Save Note</button>
+
+    </div>
+
+    <div id="noteList"></div>
+
+</section>
+
+
+<!-- GRADE CALCULATOR -->
+<section id="grades" class="page">
+
+    <h1>Grade Calculator 📊</h1>
+
+    <p class="subtitle">
+        Calculate your subject averages and overall grade.
+    </p>
+
+    <div class="form-box">
+
+        <label>Subject</label>
+        <input id="gradeSubject" placeholder="Example: Mathematics">
+
+        <label>Assessment name</label>
+        <input id="assessmentName" placeholder="Example: Final Exam">
+
+        <label>Mark obtained</label>
+        <input id="markObtained" type="number" step="any"
+            placeholder="Example: 15">
+
+        <label>Maximum mark</label>
+        <input id="maximumMark" type="number" step="any" value="20">
+
+        <label>Weighting (%)</label>
+        <input id="weighting" type="number" step="any" value="100">
+
+        <button onclick="addGrade()">Add Grade</button>
+
+    </div>
+
+    <div id="overallAverage" class="average">
+        Overall Average: 0/20
+    </div>
+
+    <div id="gradeList"></div>
+
+</section>
+
+
+<!-- STUDENT PROFILE & SETTINGS -->
+<section id="profile" class="page">
+
+    <h1>Student Profile &amp; Settings 👤</h1>
+
+    <p class="subtitle">
+        Add your student details and choose how you want the AI Tutor to teach.
+        Your profile is saved in this browser.
+    </p>
+
+    <div class="form-box">
+        <h2>Student profile</h2>
+        <label for="profileName">Your name</label>
+        <input id="profileName" type="text" maxlength="80" placeholder="Example: Alex Martin">
+
+        <label for="profileSchool">School</label>
+        <input id="profileSchool" type="text" maxlength="120" placeholder="Example: CESI">
+
+        <label for="profileProgramme">Programme</label>
+        <input id="profileProgramme" type="text" maxlength="120" placeholder="Example: Artificial Intelligence">
+
+        <label for="profileFocus">Main study subject (optional)</label>
+        <input id="profileFocus" type="text" maxlength="120" placeholder="Example: Mathematics">
+
+        <h2>Learning preference</h2>
+        <label for="learningStyle">How should your AI Tutor explain things?</label>
+        <select id="learningStyle">
+            <option value="step-by-step">Step by step, using simple language</option>
+            <option value="examples">With practical examples</option>
+            <option value="concise">Briefly, with the key points first</option>
+            <option value="detailed">In detail, with extra explanation</option>
+        </select>
+
+        <button onclick="saveProfile()">Save Profile &amp; Settings</button>
+        <p id="profileSaveMessage" class="empty" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="item">
+        <h2>Your saved profile</h2>
+        <div id="profileSummary" aria-live="polite"></div>
+    </div>
+
+</section>
+
+
+<!-- CHAT HISTORY -->
+<section id="history" class="page">
+
+    <h1>Chat History 💬</h1>
+
+    <p class="subtitle">
+        View and reopen your previous AI Tutor conversations.
+    </p>
+
+    <div id="historyList"></div>
+
+</section>
+
+</main>
+
+
+<script>
+
+// PAGE NAVIGATION
+
+function showPage(pageName) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.querySelectorAll(".sidebar a").forEach(link => {
+        link.classList.remove("active");
+    });
+
+    document.getElementById(pageName).classList.add("active");
+
+    const activeLink = document.querySelector(
+        `.sidebar a[data-page="${pageName}"]`
+    );
+
+    if (activeLink) {
+        activeLink.classList.add("active");
+    }
+
+    if (pageName === "courses") displayCourses();
+    if (pageName === "notes") displayNotes();
+    if (pageName === "grades") displayGrades();
+    if (pageName === "history") displayHistory();
+    if (pageName === "profile") displayProfileSummary();
+}
+
+document.querySelectorAll(".sidebar a").forEach(link => {
+
+    link.addEventListener("click", function(event) {
+
+        event.preventDefault();
+
+        showPage(this.dataset.page);
+
+    });
+
+});
+
+
+// AI CHAT AND CHAT HISTORY
+
+let conversations = JSON.parse(
+    localStorage.getItem("cesiChatHistory") || "[]"
+);
+
+let currentConversation = null;
+
+function saveConversations() {
+    localStorage.setItem(
+        "cesiChatHistory",
+        JSON.stringify(conversations)
+    );
+}
+
+function createConversation() {
+
+    const conversation = {
+        id: Date.now(),
+        title: "New Conversation",
+        date: new Date().toLocaleString(),
+        messages: []
+    };
+
+    conversations.unshift(conversation);
+
+    currentConversation = conversation;
+
+    saveConversations();
+
+    displayHistory();
+
+    return conversation;
+}
+
+function newChat() {
+
+    currentConversation = null;
+
+    document.getElementById("chatMessages").innerHTML = `
+        <p class="empty">
+            New conversation started. Ask your AI Tutor a question!
+        </p>
+    `;
+
+}
+
+function addChatMessage(role, content) {
+
+    const messages = document.getElementById("chatMessages");
+
+    const empty = messages.querySelector(".empty");
+
+    if (empty) empty.remove();
+
+    const message = document.createElement("div");
+
+    message.className = role === "user"
+        ? "message user-message"
+        : "message ai-message";
+
+    const label = document.createElement("strong");
+    label.textContent = role === "user" ? "You: " : "AI Tutor: ";
+
+    const text = document.createElement("span");
+    text.textContent = content;
+
+    message.appendChild(label);
+    message.appendChild(text);
+
+    messages.appendChild(message);
+
+    messages.scrollTop = messages.scrollHeight;
+
+}
+
+async function sendQuestion() {
+
+    const input = document.getElementById("questionInput");
+
+    const question = input.value.trim();
+
+    if (!question) return;
+
+    if (!currentConversation) {
+        currentConversation = createConversation();
+    }
+
+    if (currentConversation.messages.length === 0) {
+        currentConversation.title = question.substring(0, 45);
+    }
+
+    currentConversation.messages.push({
+        role: "user",
+        content: question
+    });
+
+    addChatMessage("user", question);
+
+    input.value = "";
+
+    saveConversations();
+
+    const loading = document.createElement("div");
+
+    loading.className = "message ai-message";
+    loading.textContent = "AI Tutor is thinking...";
+
+    document.getElementById("chatMessages").appendChild(loading);
+
+    try {
+
+        const response = await fetch("/ask", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                question: question,
+                learningPreference: loadProfile().learningStyle,
+                studyFocus: loadProfile().focus
+            })
+
+        });
+
+        const result = await response.json();
+
+        loading.remove();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Something went wrong.");
+        }
+
+        const answer = result.answer;
+
+        currentConversation.messages.push({
+            role: "assistant",
+            content: answer
+        });
+
+        addChatMessage("assistant", answer);
+
+        saveConversations();
+
+        displayHistory();
+
+    } catch (error) {
+
+        loading.remove();
+
+        addChatMessage(
+            "assistant",
+            "Sorry, I could not answer. " + error.message
+        );
+
+    }
+
+}
+
+document.getElementById("questionInput").addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Enter") {
+            sendQuestion();
+        }
+
+    }
+);
+
+
+// DISPLAY CHAT HISTORY
+
+function displayHistory() {
+
+    const list = document.getElementById("historyList");
+
+    list.innerHTML = "";
+
+    if (conversations.length === 0) {
+
+        list.innerHTML = `
+            <p class="empty">
+                No conversations yet. Start chatting with your AI Tutor!
+            </p>
+        `;
+
+        return;
+    }
+
+    conversations.forEach(conversation => {
+
+        const item = document.createElement("div");
+
+        item.className = "item history-item";
+
+        const details = document.createElement("div");
+        details.className = "history-title";
+
+        const title = document.createElement("h3");
+        title.textContent = conversation.title;
+
+        const date = document.createElement("p");
+        date.textContent = conversation.date;
+
+        const count = document.createElement("p");
+        count.textContent =
+            conversation.messages.length + " messages";
+
+        details.appendChild(title);
+        details.appendChild(date);
+        details.appendChild(count);
+
+        details.onclick = () => openConversation(conversation.id);
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.className = "delete-btn";
+        deleteButton.textContent = "Delete";
+
+        deleteButton.onclick = () => deleteConversation(conversation.id);
+
+        item.appendChild(details);
+        item.appendChild(deleteButton);
+
+        list.appendChild(item);
+
+    });
+
+}
+
+
+// OPEN OLD CONVERSATION
+
+function openConversation(id) {
+
+    const conversation = conversations.find(
+        item => item.id === id
+    );
+
+    if (!conversation) return;
+
+    currentConversation = conversation;
+
+    const messages = document.getElementById("chatMessages");
+
+    messages.innerHTML = "";
+
+    conversation.messages.forEach(message => {
+
+        addChatMessage(message.role, message.content);
+
+    });
+
+    showPage("tutor");
+
+}
+
+
+// DELETE CONVERSATION
+
+function deleteConversation(id) {
+
+    if (!confirm("Are you sure you want to delete this conversation?")) {
+        return;
+    }
+
+    conversations = conversations.filter(
+        conversation => conversation.id !== id
+    );
+
+    if (currentConversation && currentConversation.id === id) {
+        currentConversation = null;
+        newChat();
+    }
+
+    saveConversations();
+
+    displayHistory();
+
+}
+
+
+// MY COURSES
+
+let courses = JSON.parse(
+    localStorage.getItem("cesiCourses") || "[]"
+);
+
+function addCourse() {
+
+    const input = document.getElementById("courseInput");
+
+    const name = input.value.trim();
+
+    if (!name) {
+        alert("Please enter a course name.");
+        return;
+    }
+
+    courses.push({
+        id: Date.now(),
+        name: name
+    });
+
+    localStorage.setItem("cesiCourses", JSON.stringify(courses));
+
+    input.value = "";
+
+    displayCourses();
+
+}
+
+function displayCourses() {
+
+    const list = document.getElementById("courseList");
+
+    list.innerHTML = "";
+
+    if (courses.length === 0) {
+        list.innerHTML = '<p class="empty">No courses added yet.</p>';
+        return;
+    }
+
+    courses.forEach(course => {
+
+        const item = document.createElement("div");
+        item.className = "item";
+
+        const title = document.createElement("h3");
+        title.textContent = course.name;
+
+        const button = document.createElement("button");
+        button.className = "delete-btn";
+        button.textContent = "Delete";
+
+        button.onclick = () => {
+
+            courses = courses.filter(c => c.id !== course.id);
+
+            localStorage.setItem(
+                "cesiCourses",
+                JSON.stringify(courses)
+            );
+
+            displayCourses();
+
+        };
+
+        item.appendChild(title);
+        item.appendChild(button);
+
+        list.appendChild(item);
+
+    });
+
+}
+
+
+// MY NOTES
+
+let notes = JSON.parse(
+    localStorage.getItem("cesiNotes") || "[]"
+);
+
+function addNote() {
+
+    const title = document.getElementById("noteTitle").value.trim();
+
+    const content = document.getElementById("noteContent").value.trim();
+
+    if (!title || !content) {
+        alert("Please enter a title and your note.");
+        return;
+    }
+
+    notes.push({
+        id: Date.now(),
+        title: title,
+        content: content
+    });
+
+    localStorage.setItem("cesiNotes", JSON.stringify(notes));
+
+    document.getElementById("noteTitle").value = "";
+    document.getElementById("noteContent").value = "";
+
+    displayNotes();
+
+}
+
+function displayNotes() {
+
+    const list = document.getElementById("noteList");
+
+    list.innerHTML = "";
+
+    if (notes.length === 0) {
+        list.innerHTML = '<p class="empty">No notes saved yet.</p>';
+        return;
+    }
+
+    notes.forEach(note => {
+
+        const item = document.createElement("div");
+        item.className = "item";
+
+        const title = document.createElement("h3");
+        title.textContent = note.title;
+
+        const content = document.createElement("p");
+        content.textContent = note.content;
+
+        const button = document.createElement("button");
+        button.className = "delete-btn";
+        button.textContent = "Delete";
+
+        button.onclick = () => {
+
+            notes = notes.filter(n => n.id !== note.id);
+
+            localStorage.setItem(
+                "cesiNotes",
+                JSON.stringify(notes)
+            );
+
+            displayNotes();
+
+        };
+
+        item.appendChild(title);
+        item.appendChild(content);
+        item.appendChild(button);
+
+        list.appendChild(item);
+
+    });
+
+}
+
+
+// GRADE CALCULATOR
+
+let grades = JSON.parse(
+    localStorage.getItem("cesiGrades") || "[]"
+);
+
+function addGrade() {
+
+    const subject = document.getElementById("gradeSubject").value.trim();
+
+    const assessment = document.getElementById("assessmentName").value.trim();
+
+    const mark = Number(document.getElementById("markObtained").value);
+
+    const maximum = Number(document.getElementById("maximumMark").value);
+
+    const weight = Number(document.getElementById("weighting").value);
+
+    if (
+        !subject ||
+        !assessment ||
+        document.getElementById("markObtained").value === "" ||
+        maximum <= 0 ||
+        mark < 0 ||
+        mark > maximum ||
+        weight <= 0 ||
+        weight > 100
+    ) {
+
+        alert("Please check your information and enter valid grades.");
+        return;
+
+    }
+
+    grades.push({
+        id: Date.now(),
+        subject: subject,
+        assessment: assessment,
+        mark: mark,
+        maximum: maximum,
+        weight: weight
+    });
+
+    localStorage.setItem("cesiGrades", JSON.stringify(grades));
+
+    document.getElementById("gradeSubject").value = "";
+    document.getElementById("assessmentName").value = "";
+    document.getElementById("markObtained").value = "";
+
+    displayGrades();
+
+}
+
+function displayGrades() {
+
+    const list = document.getElementById("gradeList");
+
+    list.innerHTML = "";
+
+    const subjects = [...new Set(grades.map(g => g.subject))];
+
+    let overallTotal = 0;
+    let overallWeight = 0;
+
+    subjects.forEach(subject => {
+
+        const subjectGrades = grades.filter(
+            g => g.subject === subject
+        );
+
+        let total = 0;
+        let weightTotal = 0;
+
+        subjectGrades.forEach(grade => {
+
+            total += (grade.mark / grade.maximum) * 20 * grade.weight;
+
+            weightTotal += grade.weight;
+
+        });
+
+        const average = total / weightTotal;
+
+        overallTotal += total;
+        overallWeight += weightTotal;
+
+        const group = document.createElement("div");
+
+        group.className = "item";
+
+        const heading = document.createElement("h2");
+        heading.textContent = subject;
+
+        const averageText = document.createElement("p");
+        averageText.textContent =
+            "Average: " + average.toFixed(2) + "/20";
+
+        const weightText = document.createElement("p");
+        weightText.textContent =
+            "Total weighting entered: " + weightTotal + "%";
+
+        group.appendChild(heading);
+        group.appendChild(averageText);
+        group.appendChild(weightText);
+
+        subjectGrades.forEach(grade => {
+
+            const row = document.createElement("p");
+
+            row.textContent =
+                grade.assessment + ": " +
+                grade.mark + "/" + grade.maximum +
+                " (Weight: " + grade.weight + "%)";
+
+            const button = document.createElement("button");
+
+            button.className = "delete-btn";
+            button.textContent = "Delete";
+
+            button.onclick = () => {
+
+                grades = grades.filter(g => g.id !== grade.id);
+
+                localStorage.setItem(
+                    "cesiGrades",
+                    JSON.stringify(grades)
+                );
+
+                displayGrades();
+
+            };
+
+            group.appendChild(row);
+            group.appendChild(button);
+
+        });
+
+        list.appendChild(group);
+
+    });
+
+    const overall = overallWeight > 0
+        ? (overallTotal / overallWeight).toFixed(2)
+        : "0.00";
+
+    document.getElementById("overallAverage").textContent =
+        "Overall Average: " + overall + "/20";
+
+}
+
+
+// STUDENT PROFILE & LEARNING SETTINGS
+
+const PROFILE_STORAGE_KEY = "cesiStudentProfile";
+
+function loadProfile() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || "{}");
+        return {
+            name: typeof saved.name === "string" ? saved.name : "",
+            school: typeof saved.school === "string" ? saved.school : "",
+            programme: typeof saved.programme === "string" ? saved.programme : "",
+            focus: typeof saved.focus === "string" ? saved.focus : "",
+            learningStyle: ["step-by-step", "examples", "concise", "detailed"].includes(saved.learningStyle)
+                ? saved.learningStyle
+                : "step-by-step"
+        };
+    } catch (error) {
+        return { name: "", school: "", programme: "", focus: "", learningStyle: "step-by-step" };
+    }
+}
+
+function saveProfile() {
+    const profile = {
+        name: document.getElementById("profileName").value.trim(),
+        school: document.getElementById("profileSchool").value.trim(),
+        programme: document.getElementById("profileProgramme").value.trim(),
+        focus: document.getElementById("profileFocus").value.trim(),
+        learningStyle: document.getElementById("learningStyle").value
+    };
+
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    document.getElementById("profileSaveMessage").textContent = "Your profile and settings have been saved.";
+    updateDashboardWelcome();
+    displayProfileSummary();
+}
+
+function updateDashboardWelcome() {
+    const profile = loadProfile();
+    const greeting = profile.name ? `Welcome, ${profile.name}! 👋` : "Welcome, Student! 👋";
+    document.getElementById("dashboardWelcome").textContent = greeting;
+}
+
+function displayProfileSummary() {
+    const profile = loadProfile();
+    const summary = document.getElementById("profileSummary");
+    if (!summary) return;
+
+    const styleLabels = {
+        "step-by-step": "Step by step, using simple language",
+        "examples": "With practical examples",
+        "concise": "Briefly, with the key points first",
+        "detailed": "In detail, with extra explanation"
+    };
+    const rows = [
+        ["Name", profile.name],
+        ["School", profile.school],
+        ["Programme", profile.programme],
+        ["Main study subject", profile.focus],
+        ["AI Tutor preference", styleLabels[profile.learningStyle]]
+    ];
+
+    summary.replaceChildren();
+    rows.forEach(([label, value]) => {
+        const row = document.createElement("p");
+        row.textContent = `${label}: ${value || "Not added yet"}`;
+        summary.appendChild(row);
+    });
+}
+
+function initializeProfile() {
+    const profile = loadProfile();
+    document.getElementById("profileName").value = profile.name;
+    document.getElementById("profileSchool").value = profile.school;
+    document.getElementById("profileProgramme").value = profile.programme;
+    document.getElementById("profileFocus").value = profile.focus;
+    document.getElementById("learningStyle").value = profile.learningStyle;
+    updateDashboardWelcome();
+    displayProfileSummary();
+}
+
+
+// INITIAL DISPLAY
+
+displayCourses();
+displayNotes();
+displayGrades();
+displayHistory();
+initializeProfile();
+
+</script>
+
+</body>
+</html>
